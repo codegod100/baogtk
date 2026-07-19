@@ -44,6 +44,7 @@ fn build_ui(app: &adw::Application) {
     let window = adw::ApplicationWindow::builder()
         .application(app)
         .title("BaoGTK — OpenBao")
+        .icon_name(APP_ID)
         .default_width(960)
         .default_height(640)
         .build();

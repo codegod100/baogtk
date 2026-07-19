@@ -9,6 +9,7 @@ A simple **GTK4 / libadwaita** desktop client for [OpenBao](https://openbao.org/
 - Browse folders and secrets
 - Read, create, edit, and permanently delete KV v2 secrets
 - Mask / reveal secret values; copy path or values to clipboard
+- Desktop entry + hicolor icons (`org.openbao.baogtk`)
 
 ## Build (Nix flake)
 

@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Version=1.5
+Name=BaoGTK
+GenericName=OpenBao Client
+Comment=Simple GTK4 client for OpenBao secrets
+Exec=baogtk
+Icon=org.openbao.baogtk
+Terminal=false
+Categories=Utility;Security;Network;
+Keywords=OpenBao;Vault;secrets;password;KV;
+StartupNotify=true
+StartupWMClass=org.openbao.baogtk
+DBusActivatable=false

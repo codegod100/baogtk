@@ -41,6 +41,15 @@
               libadwaita
             ];
 
+            postInstall = ''
+              install -Dm644 data/share/applications/org.openbao.baogtk.desktop \
+                $out/share/applications/org.openbao.baogtk.desktop
+              for size in 16 24 32 48 64 128 256 512; do
+                install -Dm644 data/share/icons/hicolor/''${size}x''${size}/apps/org.openbao.baogtk.png \
+                  $out/share/icons/hicolor/''${size}x''${size}/apps/org.openbao.baogtk.png
+              done
+            '';
+
             meta = with pkgs.lib; {
               description = "Simple GTK4 client for OpenBao";
               homepage = "https://openbao.org/";
@@ -87,6 +96,8 @@
             RUST_SRC_PATH = "${pkgs.rustPlatform.rustLibSrc}";
 
             shellHook = ''
+              # Pick up local desktop file + icons while developing
+              export XDG_DATA_DIRS="$PWD/data/share''${XDG_DATA_DIRS:+:$XDG_DATA_DIRS}"
               echo "BaoGTK dev shell"
               echo "  cargo run          # build & launch"
               echo "  cargo build --release"
