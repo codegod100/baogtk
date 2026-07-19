@@ -1,5 +1,9 @@
 # BaoGTK
 
+<p align="center">
+  <img src="data/icons/org.openbao.baogtk.png" alt="BaoGTK icon" width="128" height="128">
+</p>
+
 A simple **GTK4 / libadwaita** desktop client for [OpenBao](https://openbao.org/) (Vault-compatible KV secrets).
 
 ## Features
