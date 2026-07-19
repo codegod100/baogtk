@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="16px" height="16px" viewBox="0 0 16 16">
+  <!-- Lighter-weight plus (~1.5px bars) to match view-refresh stroke density -->
+  <path fill="#2e3436" d="
+    M 7.25 2.5
+    A 0.75 0.75 0 0 1 8.75 2.5
+    V 7.25 H 13.5
+    A 0.75 0.75 0 0 1 13.5 8.75
+    H 8.75 V 13.5
+    A 0.75 0.75 0 0 1 7.25 13.5
+    V 8.75 H 2.5
+    A 0.75 0.75 0 0 1 2.5 7.25
+    H 7.25 Z"/>
+</svg>

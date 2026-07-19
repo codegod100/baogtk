@@ -38,6 +38,7 @@ fn main() -> glib::ExitCode {
 
 fn build_ui(app: &adw::Application) {
     load_css();
+    ensure_icon_search_path();
 
     let state = Rc::new(RefCell::new(AppState::default()));
 
@@ -670,17 +671,14 @@ fn build_main_page() -> MainPage {
     let toolbar = adw::ToolbarView::new();
     let header = adw::HeaderBar::new();
 
-    let disconnect_btn = gtk::Button::from_icon_name("system-log-out-symbolic");
-    disconnect_btn.set_tooltip_text(Some("Disconnect"));
+    let disconnect_btn = icon_button("application-exit-symbolic", "Disconnect");
     header.pack_start(&disconnect_btn);
 
-    let refresh_btn = gtk::Button::from_icon_name("view-refresh-symbolic");
-    refresh_btn.set_tooltip_text(Some("Refresh"));
+    let refresh_btn = icon_button("view-refresh-symbolic", "Refresh");
     header.pack_end(&refresh_btn);
 
-    let new_btn = gtk::Button::from_icon_name("list-add-symbolic");
-    new_btn.set_tooltip_text(Some("New secret"));
-    new_btn.add_css_class("suggested-action");
+    // Flat like refresh/disconnect — suggested-action made the plus look off-weight
+    let new_btn = icon_button("list-add-symbolic", "New secret");
     header.pack_end(&new_btn);
 
     toolbar.add_top_bar(&header);
@@ -708,8 +706,7 @@ fn build_main_page() -> MainPage {
         .css_classes(["caption", "dim-label"])
         .build();
 
-    let up_btn = gtk::Button::from_icon_name("go-up-symbolic");
-    up_btn.set_tooltip_text(Some("Parent folder"));
+    let up_btn = icon_button("go-up-symbolic", "Parent folder");
     up_btn.add_css_class("flat");
 
     side_header.append(&mount_label);
@@ -765,8 +762,7 @@ fn build_main_page() -> MainPage {
         .build();
     path_entry.add_css_class("title-3");
 
-    let copy_path_btn = gtk::Button::from_icon_name("edit-copy-symbolic");
-    copy_path_btn.set_tooltip_text(Some("Copy path"));
+    let copy_path_btn = icon_button("edit-copy-symbolic", "Copy path");
     copy_path_btn.add_css_class("flat");
 
     path_row.append(&path_entry);
@@ -860,6 +856,41 @@ fn load_css() {
     }
 }
 
+/// Prefer installed / bundled hicolor icons (we ship symbolic SVGs under
+/// `data/share/icons/hicolor/scalable/actions/` so NixOS without Adwaita still
+/// gets proper toolbar glyphs instead of missing-icon boxes or emoji fallbacks).
+fn ensure_icon_search_path() {
+    let Some(display) = Display::default() else {
+        return;
+    };
+    let theme = gtk::IconTheme::for_display(&display);
+
+    // env! is compile-time (works for `cargo run`); cwd covers other launch styles.
+    let candidates = [
+        Some(std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/share/icons")),
+        std::env::current_dir()
+            .ok()
+            .map(|p| p.join("data/share/icons")),
+    ];
+
+    for path in candidates.into_iter().flatten() {
+        if path.is_dir() {
+            theme.add_search_path(&path);
+        }
+    }
+}
+
+fn icon_button(icon_name: &str, tooltip: &str) -> gtk::Button {
+    let btn = gtk::Button::from_icon_name(icon_name);
+    btn.set_tooltip_text(Some(tooltip));
+    btn.add_css_class("flat");
+    btn
+}
+
+fn themed_image(icon_name: &str) -> gtk::Image {
+    gtk::Image::from_icon_name(icon_name)
+}
+
 fn show_toast(overlay: &adw::ToastOverlay, msg: &str) {
     overlay.add_toast(adw::Toast::new(msg));
 }
@@ -871,11 +902,11 @@ fn clear_list(list: &gtk::ListBox) {
 }
 
 fn row_name(row: &gtk::ListBoxRow) -> Option<String> {
+    // Layout: [icon] [name label] [optional chevron]
     row.child()
         .and_then(|c| c.downcast::<gtk::Box>().ok())
         .and_then(|b| b.first_child())
-        .and_then(|c| c.downcast::<gtk::Image>().ok())
-        .and_then(|img| img.next_sibling())
+        .and_then(|c| c.next_sibling())
         .and_then(|c| c.downcast::<gtk::Label>().ok())
         .map(|l| l.text().to_string())
 }
@@ -929,7 +960,7 @@ fn refresh_list(
                 box_.set_margin_top(6);
                 box_.set_margin_bottom(6);
 
-                let icon = gtk::Image::from_icon_name(if is_folder {
+                let icon = themed_image(if is_folder {
                     "folder-symbolic"
                 } else {
                     "dialog-password-symbolic"
@@ -944,7 +975,7 @@ fn refresh_list(
                 box_.append(&icon);
                 box_.append(&label);
                 if is_folder {
-                    box_.append(&gtk::Image::from_icon_name("go-next-symbolic"));
+                    box_.append(&themed_image("go-next-symbolic"));
                 }
                 row.set_child(Some(&box_));
                 list.append(&row);
@@ -992,9 +1023,7 @@ fn populate_kv(container: &gtk::Box, secret: &SecretData, show_values: bool) {
             .visibility(show_values)
             .build();
 
-        let copy_btn = gtk::Button::from_icon_name("edit-copy-symbolic");
-        copy_btn.add_css_class("flat");
-        copy_btn.set_tooltip_text(Some("Copy value"));
+        let copy_btn = icon_button("edit-copy-symbolic", "Copy value");
         {
             let val_entry = val_entry.clone();
             copy_btn.connect_clicked(move |_| {
@@ -1004,9 +1033,7 @@ fn populate_kv(container: &gtk::Box, secret: &SecretData, show_values: bool) {
             });
         }
 
-        let remove_btn = gtk::Button::from_icon_name("user-trash-symbolic");
-        remove_btn.add_css_class("flat");
-        remove_btn.set_tooltip_text(Some("Remove key"));
+        let remove_btn = icon_button("user-trash-symbolic", "Remove key");
         {
             let row = row.clone();
             let container = container.clone();
@@ -1048,8 +1075,7 @@ fn populate_kv(container: &gtk::Box, secret: &SecretData, show_values: bool) {
                 .css_classes(["kv-value"])
                 .visibility(show)
                 .build();
-            let copy_btn = gtk::Button::from_icon_name("edit-copy-symbolic");
-            copy_btn.add_css_class("flat");
+            let copy_btn = icon_button("edit-copy-symbolic", "Copy value");
             {
                 let val_entry = val_entry.clone();
                 copy_btn.connect_clicked(move |_| {
@@ -1058,8 +1084,7 @@ fn populate_kv(container: &gtk::Box, secret: &SecretData, show_values: bool) {
                     }
                 });
             }
-            let remove_btn = gtk::Button::from_icon_name("user-trash-symbolic");
-            remove_btn.add_css_class("flat");
+            let remove_btn = icon_button("user-trash-symbolic", "Remove key");
             {
                 let row = row.clone();
                 let container = container.clone();

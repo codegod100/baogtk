@@ -39,6 +39,9 @@
             buildInputs = with pkgs; [
               gtk4
               libadwaita
+              # Symbolic toolbar icons (view-refresh, application-exit, …)
+              adwaita-icon-theme
+              hicolor-icon-theme
             ];
 
             postInstall = ''
@@ -47,6 +50,11 @@
               for size in 16 24 32 48 64 128 256 512; do
                 install -Dm644 data/share/icons/hicolor/''${size}x''${size}/apps/org.openbao.baogtk.png \
                   $out/share/icons/hicolor/''${size}x''${size}/apps/org.openbao.baogtk.png
+              done
+              # Bundled symbolic actions — self-contained on NixOS without Adwaita
+              for icon in data/share/icons/hicolor/scalable/actions/*.svg; do
+                install -Dm644 "$icon" \
+                  "$out/share/icons/hicolor/scalable/actions/$(basename "$icon")"
               done
             '';
 
@@ -84,6 +92,8 @@
               pkg-config
               gtk4
               libadwaita
+              adwaita-icon-theme
+              hicolor-icon-theme
             ];
 
             # Ensures the binary can find GSettings schemas, icons, etc. when
@@ -96,8 +106,9 @@
             RUST_SRC_PATH = "${pkgs.rustPlatform.rustLibSrc}";
 
             shellHook = ''
-              # Pick up local desktop file + icons while developing
-              export XDG_DATA_DIRS="$PWD/data/share''${XDG_DATA_DIRS:+:$XDG_DATA_DIRS}"
+              # Local app icon + desktop file, then Adwaita/hicolor from the shell.
+              # wrapGAppsHook does not rewrite bare `cargo run`.
+              export XDG_DATA_DIRS="$PWD/data/share:${pkgs.adwaita-icon-theme}/share:${pkgs.hicolor-icon-theme}/share''${XDG_DATA_DIRS:+:$XDG_DATA_DIRS}"
               echo "BaoGTK dev shell"
               echo "  cargo run          # build & launch"
               echo "  cargo build --release"
